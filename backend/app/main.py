@@ -78,16 +78,19 @@ def chat(req: ChatRequest):
     return ChatResponse(answer=answer, source=source)
 
 
-# ---- static frontend (mounted last so /api/* wins) -----------------------
+# ---- static frontend (defined last so /api/* wins) -----------------------
+# The frontend is a set of static files (index.html + .jsx + ds/ css served as
+# classic scripts via in-browser Babel). Serve any real file; fall back to
+# index.html otherwise. Path-traversal is guarded by the resolve() check.
 if FRONTEND_DIR.is_dir():
-    app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"),
-              name="assets")
+    _ROOT = FRONTEND_DIR.resolve()
 
     @app.get("/{full_path:path}")
     def spa(full_path: str):
-        candidate = FRONTEND_DIR / full_path
-        if full_path and candidate.is_file():
-            return FileResponse(candidate)
+        if full_path:
+            candidate = (FRONTEND_DIR / full_path).resolve()
+            if str(candidate).startswith(str(_ROOT)) and candidate.is_file():
+                return FileResponse(candidate)
         return FileResponse(FRONTEND_DIR / "index.html")
 else:
     @app.get("/")

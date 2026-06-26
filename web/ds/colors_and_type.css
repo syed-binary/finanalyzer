@@ -1,0 +1,331 @@
+/* =============================================================
+   AVALORA DESIGN SYSTEM — Foundations
+   Colors, typography, spacing, radii, shadows, motion
+   =============================================================
+   Substitutions flagged for client review:
+   - Display serif: Source Serif 4 (target: GT Sectra / Tiempos)
+   - Body sans:     Geist        (target: Söhne / Founders Grotesk)
+   - Mono:          JetBrains Mono (target: Söhne Mono)
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,500;8..60,600;8..60,700&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ─── COLOR · CORE PALETTE ────────────────────────────────── */
+  /* Forest green primary — an institutional alternative to navy.
+     Reads as heritage, stewardship, longevity. */
+  --av-forest-50:  #F2F6F3;
+  --av-forest-100: #DCE7DF;
+  --av-forest-200: #B5CCBC;
+  --av-forest-300: #87AB94;
+  --av-forest-400: #5C8A6E;
+  --av-forest-500: #3D6E51;
+  --av-forest-600: #2D5740;   /* primary surface */
+  --av-forest-700: #1F4030;   /* primary action */
+  --av-forest-800: #163024;
+  --av-forest-900: #0F2118;
+  --av-forest-950: #081108;
+
+  /* Cognac — secondary accent. Restrained, never neon. */
+  --av-cognac-50:  #FAF6EF;
+  --av-cognac-100: #F2E9D6;
+  --av-cognac-200: #E5D2AC;
+  --av-cognac-300: #D4B57F;
+  --av-cognac-400: #C29A5C;
+  --av-cognac-500: #A87E45;   /* accent */
+  --av-cognac-600: #8B6638;
+  --av-cognac-700: #6B4D2C;
+  --av-cognac-800: #4A3520;
+  --av-cognac-900: #2E2114;
+
+  /* Stone — warm neutrals. Slight green undertone for cohesion. */
+  --av-stone-50:  #FAFAF7;    /* page bg */
+  --av-stone-100: #F4F3EE;    /* surface raised */
+  --av-stone-200: #E8E6DD;    /* hairline */
+  --av-stone-300: #D2CFC2;
+  --av-stone-400: #A8A498;
+  --av-stone-500: #7A766C;
+  --av-stone-600: #565449;
+  --av-stone-700: #3D3B33;
+  --av-stone-800: #26241F;    /* ink */
+  --av-stone-900: #15140F;    /* near-black */
+
+  /* Pure white & true black, used sparingly */
+  --av-white: #FFFFFF;
+  --av-black: #0A0908;
+
+  /* ─── COLOR · SEMANTIC ────────────────────────────────────── */
+  --color-bg:           var(--av-stone-50);
+  --color-bg-raised:    var(--av-white);
+  --color-bg-sunken:    var(--av-stone-100);
+  --color-bg-inverse:   var(--av-forest-900);
+
+  --color-surface:      var(--av-white);
+  --color-surface-alt:  var(--av-stone-100);
+
+  --color-fg:           var(--av-stone-900);    /* primary text */
+  --color-fg-muted:     var(--av-stone-600);    /* secondary text */
+  --color-fg-subtle:    var(--av-stone-500);    /* labels, captions */
+  --color-fg-faint:     var(--av-stone-400);    /* placeholder */
+  --color-fg-inverse:   var(--av-stone-50);
+  --color-fg-on-brand:  var(--av-stone-50);
+
+  --color-border:       var(--av-stone-200);    /* hairline */
+  --color-border-strong:var(--av-stone-300);
+  --color-border-focus: var(--av-forest-600);
+
+  --color-brand:        var(--av-forest-700);
+  --color-brand-hover:  var(--av-forest-800);
+  --color-brand-press:  var(--av-forest-900);
+  --color-brand-subtle: var(--av-forest-50);
+
+  --color-accent:       var(--av-cognac-500);
+  --color-accent-hover: var(--av-cognac-600);
+  --color-accent-subtle:var(--av-cognac-50);
+
+  /* Semantic states — desaturated for institutional feel */
+  --color-success:      #2D6A4F;
+  --color-success-subtle:#E8F1EC;
+  --color-warning:      #B8862C;
+  --color-warning-subtle:#FAF1DD;
+  --color-danger:       #9B2C2C;
+  --color-danger-subtle:#F8EAEA;
+  --color-info:         #2C5282;
+  --color-info-subtle:  #E6EDF5;
+
+  /* Data viz palette — desaturated, sequential-friendly */
+  --chart-1: #2D5740;    /* forest */
+  --chart-2: #A87E45;    /* cognac */
+  --chart-3: #7A766C;    /* stone */
+  --chart-4: #5C8A6E;    /* sage */
+  --chart-5: #C29A5C;    /* sand */
+  --chart-6: #2C5282;    /* steel */
+  --chart-7: #6B4D2C;    /* walnut */
+  --chart-8: #87AB94;    /* moss */
+
+  /* ─── TYPOGRAPHY · FAMILIES ───────────────────────────────── */
+  --font-display: 'Source Serif 4', 'Tiempos Headline', 'Georgia', serif;
+  --font-body:    'Geist', 'Söhne', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Söhne Mono', 'SF Mono', Consolas, monospace;
+
+  /* ─── TYPOGRAPHY · SCALE (modular, 1.200 minor third) ─────── */
+  --text-xs:    0.75rem;   /* 12 */
+  --text-sm:    0.875rem;  /* 14 */
+  --text-base:  1rem;      /* 16 */
+  --text-md:    1.125rem;  /* 18 */
+  --text-lg:    1.25rem;   /* 20 */
+  --text-xl:    1.5rem;    /* 24 */
+  --text-2xl:   1.875rem;  /* 30 */
+  --text-3xl:   2.25rem;   /* 36 */
+  --text-4xl:   3rem;      /* 48 */
+  --text-5xl:   3.75rem;   /* 60 */
+  --text-6xl:   4.5rem;    /* 72 */
+  --text-7xl:   6rem;      /* 96 */
+
+  --leading-tight:   1.1;
+  --leading-snug:    1.25;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  --tracking-tighter: -0.03em;
+  --tracking-tight:   -0.015em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.04em;
+  --tracking-wider:   0.08em;
+  --tracking-widest:  0.16em;
+
+  --weight-light:     300;
+  --weight-regular:   400;
+  --weight-medium:    500;
+  --weight-semibold:  600;
+  --weight-bold:      700;
+
+  /* ─── SPACING (4px base) ──────────────────────────────────── */
+  --space-0:  0;
+  --space-1:  0.25rem;   /* 4 */
+  --space-2:  0.5rem;    /* 8 */
+  --space-3:  0.75rem;   /* 12 */
+  --space-4:  1rem;      /* 16 */
+  --space-5:  1.25rem;   /* 20 */
+  --space-6:  1.5rem;    /* 24 */
+  --space-8:  2rem;      /* 32 */
+  --space-10: 2.5rem;    /* 40 */
+  --space-12: 3rem;      /* 48 */
+  --space-16: 4rem;      /* 64 */
+  --space-20: 5rem;      /* 80 */
+  --space-24: 6rem;      /* 96 */
+  --space-32: 8rem;      /* 128 */
+
+  /* ─── RADII (restrained — institutional) ─────────────────── */
+  --radius-none: 0;
+  --radius-xs:   2px;
+  --radius-sm:   3px;     /* default for inputs, buttons */
+  --radius-md:   4px;     /* cards */
+  --radius-lg:   6px;     /* modals */
+  --radius-xl:   8px;     /* rare */
+  --radius-full: 9999px;  /* pills, avatars */
+
+  /* ─── SHADOWS / ELEVATION ────────────────────────────────── */
+  /* Elevation 0: flat with hairline. The default for institutional UI. */
+  --shadow-0: 0 0 0 1px var(--color-border);
+  /* Elevation 1: subtle lift — popovers, dropdowns */
+  --shadow-1: 0 1px 2px rgba(15,33,24,0.04), 0 1px 1px rgba(15,33,24,0.06);
+  /* Elevation 2: cards on hover */
+  --shadow-2: 0 2px 4px rgba(15,33,24,0.05), 0 4px 8px rgba(15,33,24,0.04);
+  /* Elevation 3: modals, command palette */
+  --shadow-3: 0 4px 8px rgba(15,33,24,0.06), 0 12px 24px rgba(15,33,24,0.08);
+  /* Elevation 4: peak — full-screen overlays */
+  --shadow-4: 0 8px 16px rgba(15,33,24,0.08), 0 24px 48px rgba(15,33,24,0.12);
+
+  /* Inner shadow — for inset surfaces (sunken inputs, code blocks) */
+  --shadow-inset: inset 0 1px 2px rgba(15,33,24,0.06);
+
+  /* Focus ring — accessible, brand-tinted */
+  --ring-focus: 0 0 0 3px rgba(45,87,64,0.20);
+
+  /* ─── MOTION ──────────────────────────────────────────────── */
+  /* Restrained: short durations, no bounces. Trust comes from steadiness. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);   /* primary easing */
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1); /* enter from offscreen */
+  --ease-out:       cubic-bezier(0, 0, 0, 1);
+  --ease-in:        cubic-bezier(0.4, 0, 1, 1);
+
+  --duration-instant: 80ms;
+  --duration-fast:    140ms;   /* hover, color shifts */
+  --duration-base:    200ms;   /* most transitions */
+  --duration-slow:    320ms;   /* layout shifts, modals */
+  --duration-slower:  500ms;   /* page-level fades */
+
+  /* ─── LAYOUT ──────────────────────────────────────────────── */
+  --container-sm:  640px;
+  --container-md:  768px;
+  --container-lg:  1024px;
+  --container-xl:  1200px;     /* primary content width */
+  --container-2xl: 1440px;     /* marketing wide */
+
+  --z-base:     0;
+  --z-raised:   10;
+  --z-sticky:   100;
+  --z-overlay:  500;
+  --z-modal:    1000;
+  --z-popover:  1500;
+  --z-toast:    2000;
+}
+
+/* ============================================================
+   BASE / RESET (light-touch)
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-fg);
+  background: var(--color-bg);
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+/* ============================================================
+   SEMANTIC TYPE STYLES
+   ============================================================ */
+.av-display-1 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, var(--text-7xl));
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tighter);
+  color: var(--color-fg);
+}
+.av-display-2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.5vw, var(--text-5xl));
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+.av-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+.av-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+.av-h3 {
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+.av-h4 {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+.av-eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-fg-muted);
+}
+.av-lede {
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-relaxed);
+  color: var(--color-fg-muted);
+}
+.av-body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+.av-body-sm {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+.av-caption {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-fg-subtle);
+}
+.av-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-feature-settings: 'tnum', 'zero';
+}
+.av-quote {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-snug);
+  font-style: italic;
+}
+.av-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Selection */
+::selection { background: var(--av-forest-600); color: var(--av-stone-50); }
+
+/* Focus */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+  border-radius: var(--radius-xs);
+}

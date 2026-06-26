@@ -4,6 +4,7 @@
 **/dist
 _recovered
 Context
+Docs
 synthetic/*.xlsx
 .git
 *.md

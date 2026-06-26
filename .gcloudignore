@@ -1,5 +1,5 @@
-# Keep the Cloud Build upload lean. Everything needed is built inside the
-# Dockerfile (frontend via npm, backend via uv).
+# Keep the Cloud Build upload lean. The image needs only backend/, web/ and the
+# Dockerfile; deps are installed inside (uv).
 .git
 .gitignore
 **/.venv
@@ -9,6 +9,7 @@
 backend/static
 _recovered
 Context
+Docs
 synthetic/*.xlsx
 *.md
 .DS_Store
