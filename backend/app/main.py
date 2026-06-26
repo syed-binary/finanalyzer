@@ -26,23 +26,28 @@ app.include_router(routes.router)
 @app.on_event("startup")
 def _bootstrap_admin() -> None:
     """Seed the first admin from env vars if no users exist yet — the initial
-    way in. Idempotent: does nothing once any user has been created."""
+    way in. Idempotent: does nothing once any user has been created. Never
+    raises: a store hiccup at boot must not take the whole service down (the
+    admin can be re-seeded on the next start)."""
     email = os.getenv("BOOTSTRAP_ADMIN_EMAIL", "").strip().lower()
     password = os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "").strip()
     if not email or not password:
         return
-    st = store.get_store()
-    if st.list():
-        return
-    user = st.build_user(
-        email=email,
-        role="admin",
-        password_hash=security.hash_password(password),
-        must_change=False,
-        invited_by=None,
-    )
-    st.create(user)
-    log.info("bootstrapped first admin: %s", email)
+    try:
+        st = store.get_store()
+        if st.list():
+            return
+        user = st.build_user(
+            email=email,
+            role="admin",
+            password_hash=security.hash_password(password),
+            must_change=False,
+            invited_by=None,
+        )
+        st.create(user)
+        log.info("bootstrapped first admin: %s", email)
+    except Exception as exc:  # noqa: BLE001
+        log.error("admin bootstrap skipped (store error): %s", exc)
 
 # In-memory dataset store (MVP). datasetId -> parsed markdown.
 _DATASETS: dict[str, str] = {}
