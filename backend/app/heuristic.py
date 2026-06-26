@@ -94,8 +94,23 @@ def _fmt(val: float, unit: str) -> str:
     return f"${val:.1f}M"
 
 
+def _detect_currency(md: str) -> str:
+    """Best-effort reporting-currency symbol from the parsed text."""
+    for sym in ("E£", "€", "₹", "£", "$"):
+        if sym in md:
+            return sym
+    low = md.lower()
+    for code, sym in (("egp", "E£"), ("eur", "€"), ("inr", "₹"),
+                      ("gbp", "£"), ("aed", "AED "), ("usd", "$")):
+        if code in low:
+            return sym
+    return "$"
+
+
 def analyze(markdown: str, file_name: str) -> Analysis:
-    a = Analysis(entity="Crestline Consumer Finance", period="Q1 2026")
+    cur_sym = _detect_currency(markdown)
+    a = Analysis(entity="Crestline Consumer Finance", period="Q1 2026",
+                 currency=cur_sym)
 
     for b in _blocks(markdown):
         rows = b.data
@@ -119,7 +134,7 @@ def analyze(markdown: str, file_name: str) -> Analysis:
                 else:
                     pct = (cur - prev) / prev * 100 if prev else 0
                     delta = f"{'+' if pct >= 0 else '−'}{abs(pct):.1f}%"
-                    val = f"${cur:.1f}M"
+                    val = f"{cur_sym}{cur:.1f}M"
                 a.kpis.append(Kpi(label=label, val=val, delta=delta, positive=good,
                                   spark=_spark_to(cur), full=val))
 
@@ -210,8 +225,8 @@ def analyze(markdown: str, file_name: str) -> Analysis:
             a.anomalies.append(Anomaly(
                 sev="warning",
                 title=f"{v.name.strip()} above plan",
-                detail=f"Actual ${v.actual:.2f}M vs ${v.budget:.2f}M budget "
-                       f"(+${v.actual - v.budget:.2f}M).",
+                detail=f"Actual {cur_sym}{v.actual:.2f}M vs {cur_sym}{v.budget:.2f}M "
+                       f"budget (+{cur_sym}{v.actual - v.budget:.2f}M).",
                 refs=[file_name.replace(".xlsx", "")]))
     a.anomalies = a.anomalies[:3]
 

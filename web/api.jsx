@@ -58,6 +58,14 @@ function buildContext() {
       L.push("\nDetected anomalies:");
       ANOMALIES.forEach(a => L.push(`- [${a.sev}] ${a.title} — ${a.detail}`));
     }
+    if (window.ANALYSES && ANALYSES.length) {
+      L.push("\nKey analysis headlines (risk & performance metrics):");
+      ANALYSES.forEach(a => L.push(`- ${a.name}: ${a.hLabel} ${a.headline} (${a.hDelta}) — ${a.desc}`));
+    }
+    if (window.SUBSIDIARIES && SUBSIDIARIES.length) {
+      L.push("\nSubsidiaries (revenue, profit before tax):");
+      SUBSIDIARIES.forEach(s => L.push(`- ${s.name} [${s.vertical}]: revenue ${s.rev}, PBT ${s.pbt}`));
+    }
   } catch (e) { /* best-effort */ }
   return L.join("\n");
 }
@@ -85,6 +93,7 @@ function _swap(arr, items) {
 // Map the backend `analysis` (camelCase) onto the in-place data arrays.
 function applyAnalysis(a) {
   if (!a) return;
+  if (a.currency) window.__currency = a.currency;
   if (a.kpis && a.kpis.length) _swap(KPIS, a.kpis);
   if (a.revenueTrend && a.revenueTrend.length) _swap(REVENUE_TREND, a.revenueTrend);
   if (a.cashFlow && a.cashFlow.length) _swap(CASH_FLOW, a.cashFlow);

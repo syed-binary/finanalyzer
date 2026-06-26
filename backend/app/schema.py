@@ -86,6 +86,11 @@ class Analysis(BaseModel):
 
     entity: str = Field(default="", description="Entity / tenant name")
     period: str = Field(default="", description="Reporting period, e.g. 'Q1 2026'")
+    currency: str = Field(
+        default="$",
+        description="Display symbol for the workbook's reporting currency, "
+                    "e.g. '$', '€', 'E£', '₹', 'AED '. Used verbatim as a prefix.",
+    )
     headline: str = Field(
         default="",
         description="One-sentence executive summary of the period.",

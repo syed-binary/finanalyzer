@@ -39,9 +39,17 @@ const ATTENTION = [
     action: "Review draft", route: "files" },
 ];
 
+// Map an anomaly severity to a suggested action + destination.
+const SEV_ACTION = {
+  danger:  { action: "Review",        route: "an-loan" },
+  warning: { action: "Open variance", route: "an-var" },
+  info:    { action: "Review",        route: "an-var" },
+};
+
 const CleanDashboard = ({ period, chartStyle, numberFormat, onGotoAnalysis }) => {
   const [trendStyle, setTrendStyle] = React.useState(chartStyle);
   React.useEffect(() => setTrendStyle(chartStyle), [chartStyle]);
+  const cur = window.__currency || "E£";   // reporting-currency symbol
 
   return (
     <div className="clean-wrap">
@@ -64,7 +72,7 @@ const CleanDashboard = ({ period, chartStyle, numberFormat, onGotoAnalysis }) =>
           <div className="clean-panel-head">
             <div>
               <h2>Performance</h2>
-              <span className="ph-meta">Revenue, operating expense &amp; profit · USD M · last 8 quarters</span>
+              <span className="ph-meta">Revenue, operating expense &amp; profit · {cur} millions · last 8 quarters</span>
             </div>
             <div className="mini-toggle">
               <button className={trendStyle === "line" ? "on" : ""} onClick={() => setTrendStyle("line")}>Line</button>
@@ -81,24 +89,18 @@ const CleanDashboard = ({ period, chartStyle, numberFormat, onGotoAnalysis }) =>
             keys={["revenue","opex","profit"]}
             style={trendStyle}
             h={300}
-            formatY={(v) => `E£${v.toFixed(0)}M`}
+            formatY={(v) => `${cur}${v.toFixed(0)}M`}
             colors={["var(--chart-1)", "var(--chart-2)", "var(--chart-4)"]}/>
         </section>
 
         <aside className="clean-side">
           <div className="brief">
             <div className="brief-eye">Quarter in brief</div>
-            {[
-              { k: "Profit before tax", v: "E£12.4M", d: "+11.2% vs plan", pos: true },
-              { k: "Revenue", v: "E£48.2M", d: "+12.6% YoY", pos: true },
-              { k: "Cost-to-income", v: "42.1%", d: "−180 bps", pos: true },
-              { k: "Assets under mgmt", v: "E£38.6B", d: "+6.4%", pos: true },
-              { k: "Group liquidity", v: "E£84.6M", d: "−E£3.2M", pos: false },
-            ].map((row, i) => (
+            {KPIS.map((row, i) => (
               <div key={i} className="brief-row">
-                <span className="brief-k">{row.k}</span>
-                <span className="brief-v">{row.v}</span>
-                <span className={"brief-d " + (row.pos ? "pos" : "neg")}>{row.d}</span>
+                <span className="brief-k">{row.label}</span>
+                <span className="brief-v">{(numberFormat === "full" && row.full) ? row.full : row.val}</span>
+                <span className={"brief-d " + (row.positive ? "pos" : "neg")}>{row.delta} {row.deltaSub}</span>
               </div>
             ))}
             <button className="brief-link" onClick={() => onGotoAnalysis("an-pl")}>
@@ -110,19 +112,22 @@ const CleanDashboard = ({ period, chartStyle, numberFormat, onGotoAnalysis }) =>
         <section className="clean-attention">
           <div className="clean-panel-head">
             <h2>Needs your attention</h2>
-            <span className="ph-meta">3 items</span>
+            <span className="ph-meta">{ANOMALIES.length} item{ANOMALIES.length === 1 ? "" : "s"}</span>
           </div>
           <div className="att-list">
-            {ATTENTION.map((a, i) => (
-              <div key={i} className="att-row" onClick={() => onGotoAnalysis(a.route)}>
-                <span className={"att-dot " + a.sev}></span>
-                <div className="att-body">
-                  <div className="att-title">{a.title}</div>
-                  <div className="att-detail">{a.detail}</div>
+            {ANOMALIES.map((a, i) => {
+              const m = SEV_ACTION[a.sev] || SEV_ACTION.warning;
+              return (
+                <div key={i} className="att-row" onClick={() => onGotoAnalysis(m.route)}>
+                  <span className={"att-dot " + a.sev}></span>
+                  <div className="att-body">
+                    <div className="att-title">{a.title}</div>
+                    <div className="att-detail">{a.detail}</div>
+                  </div>
+                  <button className="att-action">{m.action} <Icon name="arrow-right" size={12}/></button>
                 </div>
-                <button className="att-action">{a.action} <Icon name="arrow-right" size={12}/></button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
