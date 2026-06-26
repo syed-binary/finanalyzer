@@ -3,13 +3,16 @@
    Hand-rolled, restrained, tabular-aligned.
    ============================================================= */
 
+const CUR = () => (typeof window !== "undefined" && window.__currency) || "E£";
+
 const fmt$ = (v, abbr=true) => {
+  const c = CUR();
   if (abbr) {
-    if (Math.abs(v) >= 1000) return `E£${(v/1000).toFixed(1)}B`;
-    if (Math.abs(v) >= 1)    return `E£${v.toFixed(1)}M`;
-    return `E£${(v*1000).toFixed(0)}k`;
+    if (Math.abs(v) >= 1000) return `${c}${(v/1000).toFixed(1)}B`;
+    if (Math.abs(v) >= 1)    return `${c}${v.toFixed(1)}M`;
+    return `${c}${(v*1000).toFixed(0)}k`;
   }
-  return `E£${(v*1_000_000).toLocaleString(undefined, {maximumFractionDigits:0})}`;
+  return `${c}${(v*1_000_000).toLocaleString(undefined, {maximumFractionDigits:0})}`;
 };
 
 const Spark = ({ data, w=120, h=32, color="var(--color-fg-muted)", fill=false, dashed=false }) => {
@@ -118,7 +121,7 @@ const StackedBar = ({ data, w=620, h=240 }) => {
       {tickVals.map((v,i) => (
         <g key={i}>
           <line x1={PADL} x2={w-PADR} y1={sy(v)} y2={sy(v)} className="chart-grid"/>
-          <text x={PADL-6} y={sy(v)+3} textAnchor="end" className="chart-y">{v >=0 ? `E£${v.toFixed(0)}M` : `(${Math.abs(v).toFixed(0)})`}</text>
+          <text x={PADL-6} y={sy(v)+3} textAnchor="end" className="chart-y">{v >=0 ? `${CUR()}${v.toFixed(0)}M` : `(${Math.abs(v).toFixed(0)})`}</text>
         </g>
       ))}
       <line x1={PADL} x2={w-PADR} y1={sy(0)} y2={sy(0)} stroke="var(--color-fg-faint)" strokeWidth="1"/>
@@ -186,7 +189,7 @@ const HBars = ({ data, max }) => {
           <div style={{height:8, background:"var(--color-bg-sunken)", borderRadius:1, position:"relative", overflow:"hidden"}}>
             <div style={{position:"absolute", left:0, top:0, bottom:0, width:`${(d.val/m)*100}%`, background:`var(--chart-${(i%8)+1})`, opacity:0.92, borderRadius:1}}></div>
           </div>
-          <div style={{fontFamily:"var(--font-mono)", textAlign:"right", color:"var(--color-fg)", fontVariantNumeric:"tabular-nums"}}>E£{d.val.toFixed(2)}M</div>
+          <div style={{fontFamily:"var(--font-mono)", textAlign:"right", color:"var(--color-fg)", fontVariantNumeric:"tabular-nums"}}>{CUR()}{d.val.toFixed(2)}M</div>
           <div style={{fontFamily:"var(--font-mono)", textAlign:"right", fontSize:11, color: d.positive ? "var(--color-success)" : "var(--color-danger)"}}>{d.delta}</div>
         </div>
       ))}

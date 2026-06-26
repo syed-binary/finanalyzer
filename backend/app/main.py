@@ -33,6 +33,19 @@ def health():
     return {"ok": True, "model": agent.model_label()}
 
 
+@app.get("/api/sample-template")
+def sample_template():
+    from fastapi.responses import Response
+
+    from . import sample
+    data = sample.build_sample_xlsx()
+    return Response(
+        content=data,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="FinAlyzer_sample_template.xlsx"'},
+    )
+
+
 @app.post("/api/analyze", response_model=AnalyzeResponse)
 async def analyze(file: UploadFile = File(...)):
     name = file.filename or "upload"

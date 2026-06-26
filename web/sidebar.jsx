@@ -4,10 +4,8 @@
 
 const NAV = [
   { group: null, items: [
-    { id: "dashboard", label: "Dashboard",     icon: "home" },
-    { id: "files",     label: "Library",       icon: "folder" },
-    { id: "analyses",  label: "Analyses",      icon: "bar-chart" },
-    { id: "connections", label: "Sources",     icon: "link" },
+    { id: "dashboard",   label: "Dashboard",    icon: "home" },
+    { id: "connections", label: "Upload Excel", icon: "upload" },
   ]},
 ];
 
@@ -23,16 +21,19 @@ const Sidebar = ({ active, onNav, collapsed, onToggle }) => {
         )}
       </div>
 
-      {!collapsed && (
-        <div className="entity">
-          <div className="ent-mark">B</div>
-          <div className="ent-body" style={{flex:1, minWidth:0}}>
-            <div className="ent-name">{ENTITY.name}</div>
-            <div className="ent-meta">{ENTITY.subtitle}</div>
+      {!collapsed && (() => {
+        const name = window.__entityName || "Upload a workbook";
+        const meta = window.__entityName ? (window.__period || "Loaded") : "No file yet";
+        return (
+          <div className="entity">
+            <div className="ent-mark">{(name[0] || "F").toUpperCase()}</div>
+            <div className="ent-body" style={{flex:1, minWidth:0}}>
+              <div className="ent-name">{name}</div>
+              <div className="ent-meta">{meta}</div>
+            </div>
           </div>
-          <Icon name="chevron-down" size={14} style={{color:"var(--color-fg-faint)"}}/>
-        </div>
-      )}
+        );
+      })()}
 
       <nav className="nav">
         {NAV.map((g, gi) => (

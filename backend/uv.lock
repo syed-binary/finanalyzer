@@ -320,6 +320,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "google-genai" },
     { name = "liteparse" },
+    { name = "openpyxl" },
     { name = "pydantic" },
     { name = "python-multipart" },
     { name = "uvicorn", extra = ["standard"] },
@@ -328,7 +329,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
-    { name = "openpyxl" },
 ]
 
 [package.metadata]
@@ -336,16 +336,14 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "google-genai", specifier = ">=1.0.0" },
     { name = "liteparse", specifier = ">=2.0.0" },
+    { name = "openpyxl", specifier = ">=3.1" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "python-multipart", specifier = ">=0.0.12" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
 ]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "openpyxl", specifier = ">=3.1" },
-]
+dev = [{ name = "httpx", specifier = ">=0.27" }]
 
 [[package]]
 name = "google-auth"

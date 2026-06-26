@@ -3,12 +3,10 @@
    ============================================================= */
 
 const RUN_STEPS = [
-  { key: "parse",   label: "Parsing workbooks",                 detail: "14 files · 41 sheets" },
-  { key: "map",     label: "Mapping accounts to chart-of-accounts", detail: "Auto-mapped 312 of 314" },
-  { key: "elim",    label: "Eliminating intercompany",          detail: "E£8.4M eliminated" },
-  { key: "fx",      label: "Translating FX (USD, EUR, AED → EGP)", detail: "Constant-rate basis" },
-  { key: "compute", label: "Computing KPIs & ratios",            detail: "27 metrics" },
-  { key: "ai",      label: "AI insights & anomaly detection",    detail: "Found 3 items to review" },
+  { key: "parse",   label: "Parsing the workbook",          detail: "liteparse · LibreOffice" },
+  { key: "tables",  label: "Reconstructing sheets & tables", detail: "structure → markdown" },
+  { key: "compute", label: "Extracting KPIs, P&L & cash flow", detail: "Gemini 3.1" },
+  { key: "ai",      label: "Detecting anomalies & insights", detail: "grounded in your data" },
 ];
 
 const RunOverlay = ({ onDone }) => {
@@ -25,7 +23,7 @@ const RunOverlay = ({ onDone }) => {
     <div className="run-overlay">
       <div className="run-card">
         <div className="eye">RUNNING ANALYSIS</div>
-        <h2>Reconciling Q1 group close…</h2>
+        <h2>Analysing your workbook…</h2>
         <ul className="run-steps">
           {RUN_STEPS.map((s, i) => (
             <li key={s.key} className={i < step ? "done" : i === step ? "now" : ""}>
@@ -36,7 +34,7 @@ const RunOverlay = ({ onDone }) => {
           ))}
         </ul>
         <div style={{marginTop: 28, fontSize: 11, color:"var(--av-cognac-300)", fontFamily:"var(--font-mono)", letterSpacing:"0.06em"}}>
-          USING DATASET · 14 files · {RUN_STEPS.length} stages
+          liteparse + Gemini 3.1 · {RUN_STEPS.length} stages
         </div>
       </div>
     </div>
@@ -65,14 +63,28 @@ function App() {
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [detailId, setDetailId] = React.useState(null);
   const [dataVersion, setDataVersion] = React.useState(0);
+  const [hasData, setHasData] = React.useState(false);
 
-  // After a real upload: the dashboard data arrays are already hydrated by
-  // upload.jsx (window.applyAnalysis). Store the dataset, show the run overlay,
-  // and bump dataVersion to force the screens to re-read the new numbers.
+  // Rehydrate the last analysis for this browser session, so a page reload keeps
+  // the dashboard instead of dropping back to the blank upload screen.
+  React.useEffect(() => {
+    const saved = window.loadAnalysis && window.loadAnalysis();
+    if (saved && saved.analysis && !window.isEmptyAnalysis(saved.analysis)) {
+      window.applyAnalysis(saved.analysis);
+      if (saved.datasetId) window.__datasetId = saved.datasetId;
+      setHasData(true);
+    }
+  }, []);
+
+  // After a real upload: the data arrays are already hydrated + persisted by the
+  // landing/modal (window.applyAnalysis + saveAnalysis). Reveal the workspace,
+  // play the run overlay, and bump dataVersion so screens re-read the numbers.
   const onIngest = (resp) => {
     if (resp && resp.datasetId) window.__datasetId = resp.datasetId;
     setDataVersion(v => v + 1);
     setShowUpload(false);
+    setHasData(true);
+    setRoute("dashboard");
     setRunning(true);
   };
 
@@ -148,32 +160,29 @@ function App() {
           </div>
 
           <div className="top-actions">
-            <button className="btn btn-p btn-sm" onClick={() => setShowUpload(true)} title="Upload an Excel file">
-              <Icon name="upload" size={14}/> Upload Excel
-            </button>
-            {(route === "dashboard" || route === "analyses" || route === "variance") && (
-              <div className="period">
-                {PERIODS.map(p => (
-                  <button key={p.id} className={period === p.id ? "on" : ""} onClick={() => setPeriod(p.id)}>{p.label}</button>
-                ))}
-              </div>
+            {hasData && (
+              <>
+                <button className="btn btn-p btn-sm" onClick={() => setShowUpload(true)} title="Upload another Excel file">
+                  <Icon name="upload" size={14}/> Upload Excel
+                </button>
+                <div className="search" onClick={() => setCmdOpen(true)} style={{cursor:"pointer"}}>
+                  <Icon name="search" size={13}/>
+                  <span>Ask FinAlyzer or search…</span>
+                  <span style={{marginLeft:"auto", fontFamily:"var(--font-mono)", fontSize:10, padding:"1px 5px", border:"1px solid var(--color-border)", borderRadius:2}}>⌘K</span>
+                </div>
+                <button className="icon-btn" onClick={() => setTweak("aiPanel", !t.aiPanel)} title="Toggle AI panel">
+                  <Icon name={t.aiPanel ? "panel-right" : "sparkles"} size={16}/>
+                </button>
+              </>
             )}
-            <div className="search" onClick={() => setCmdOpen(true)} style={{cursor:"pointer"}}>
-              <Icon name="search" size={13}/>
-              <span>Search files, accounts, analyses…</span>
-              <span style={{marginLeft:"auto", fontFamily:"var(--font-mono)", fontSize:10, padding:"1px 5px", border:"1px solid var(--color-border)", borderRadius:2}}>⌘K</span>
-            </div>
-            <button className="icon-btn" title="Notifications" onClick={() => setNotifOpen(o => !o)}><span className="dot"><Icon name="bell" size={16}/></span></button>
-            <button className="icon-btn" onClick={() => setTweak("aiPanel", !t.aiPanel)} title="Toggle AI panel">
-              <Icon name={t.aiPanel ? "panel-right" : "sparkles"} size={16}/>
-            </button>
-            <button className="icon-btn" title="Settings" onClick={() => toast("Workspace settings live in the Tweaks panel — toggle Tweaks in the toolbar.", { icon: "settings" })}><Icon name="settings" size={16}/></button>
           </div>
         </header>
 
         <div className="fa-content">
           <div className="fa-pane" key={dataVersion}>
-            {route === "dashboard" && (
+            {!hasData ? (
+              <UploadLanding onIngest={onIngest}/>
+            ) : (
               <DashboardScreen
                 period={period}
                 chartStyle={t.chartStyle}
@@ -181,32 +190,11 @@ function App() {
                 onGotoAnalysis={(id) => {
                   if (id === "ask") { setTweak("aiPanel", true); return; }
                   if (id === "upload") { setShowUpload(true); return; }
-                  if (id === "files") { setRoute("files"); return; }
-                  openAnalysis(id);
                 }}/>
-            )}
-            {route === "files" && (
-              <FilesScreen
-                selected={selected}
-                setSelected={setSelected}
-                onRun={runAnalysis}
-                openUpload={() => setShowUpload(true)}
-                extraFolders={extraFolders}
-                setExtraFolders={setExtraFolders}
-                period={period}/>
-            )}
-            {route === "analyses" && (
-              <AnalysesIndex onOpen={openAnalysis}/>
-            )}
-            {route === "detail" && (
-              <AnalysisDetail id={detailId} onBack={() => setRoute("analyses")} onRun={runAnalysis}/>
-            )}
-            {route === "variance" && (
-              <VarianceScreen onBack={() => setRoute("analyses")}/>
             )}
           </div>
 
-          {t.aiPanel && (
+          {hasData && t.aiPanel && (
             <AiPanel onClose={() => setTweak("aiPanel", false)} selectedCount={selected.size}/>
           )}
         </div>
