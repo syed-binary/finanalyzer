@@ -12,9 +12,9 @@ const ENTITY = {
 };
 
 const USER = {
-  name: "Habib Nashed",
+  name: "Shahir Nashid",
   role: "Group Chief Financial Officer",
-  initials: "HN",
+  initials: "SN",
   region: "Cairo · EET",
 };
 
