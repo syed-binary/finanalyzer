@@ -71,9 +71,14 @@ async def analyze(file: UploadFile = File(...)):
 def chat(req: ChatRequest):
     if not req.question.strip():
         raise HTTPException(400, "Empty question")
+    # Prefer the file the user uploaded this session; otherwise ground the answer
+    # in the data currently on their dashboard (sent by the frontend). Only fall
+    # back to another in-memory dataset if neither is available.
     context = _DATASETS.get(req.datasetId or "", "")
+    if not context:
+        context = req.context or ""
     if not context and _DATASETS:
-        context = next(reversed(_DATASETS.values()))  # most recent
+        context = next(reversed(_DATASETS.values()))
     answer, source = agent.chat(req.question, context)
     return ChatResponse(answer=answer, source=source)
 

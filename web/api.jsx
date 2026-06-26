@@ -24,11 +24,53 @@ async function apiAnalyze(file) {
   return r.json();
 }
 
+// Serialize whatever is currently on the dashboard so the assistant is grounded
+// in what the user is actually looking at (works even before any upload).
+function buildContext() {
+  const L = [];
+  try {
+    if (window.ENTITY) L.push(`Entity: ${ENTITY.name} — ${ENTITY.subtitle}, ${ENTITY.fiscal}.`);
+    if (window.KPIS && KPIS.length) {
+      L.push("\nHeadline KPIs (current vs prior period):");
+      KPIS.forEach(k => L.push(`- ${k.label}: ${k.full || k.val} (${k.delta} ${k.deltaSub})`));
+    }
+    if (window.REVENUE_TREND && REVENUE_TREND.length) {
+      L.push("\nRevenue / OpEx / Profit by quarter (millions):");
+      REVENUE_TREND.forEach(r => L.push(`- ${r.p}: revenue ${r.revenue}, opex ${r.opex}, profit ${r.profit}`));
+    }
+    if (window.VARIANCE_PL && VARIANCE_PL.length) {
+      L.push("\nP&L — Actual vs Budget vs Prior Year (millions):");
+      VARIANCE_PL.forEach(v => L.push(`- ${v.name}: actual ${v.actual}, budget ${v.budget}, prior year ${v.py}`));
+    }
+    if (window.SEGMENT_MIX && SEGMENT_MIX.length) {
+      L.push("\nRevenue by segment (millions):");
+      SEGMENT_MIX.forEach(s => L.push(`- ${s.name}: ${s.val}`));
+    }
+    if (window.COST_CENTERS && COST_CENTERS.length) {
+      L.push("\nCost centres (spend, share, QoQ change):");
+      COST_CENTERS.forEach(c => L.push(`- ${c.name}: ${c.val}, ${c.share}%, ${c.delta}`));
+    }
+    if (window.AGING_AR && AGING_AR.length) {
+      L.push("\nReceivables aging (millions):");
+      AGING_AR.forEach(a => L.push(`- ${a.bucket}: ${a.val}`));
+    }
+    if (window.ANOMALIES && ANOMALIES.length) {
+      L.push("\nDetected anomalies:");
+      ANOMALIES.forEach(a => L.push(`- [${a.sev}] ${a.title} — ${a.detail}`));
+    }
+  } catch (e) { /* best-effort */ }
+  return L.join("\n");
+}
+
 async function apiChat(question, datasetId) {
   const r = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ datasetId: datasetId || window.__datasetId, question }),
+    body: JSON.stringify({
+      datasetId: datasetId || window.__datasetId,
+      question,
+      context: buildContext(),
+    }),
   });
   if (!r.ok) throw new Error(`Chat failed (${r.status})`);
   return r.json();

@@ -112,6 +112,10 @@ class AnalyzeResponse(BaseModel):
 class ChatRequest(BaseModel):
     datasetId: Optional[str] = None
     question: str
+    # The data currently shown on the dashboard (serialized by the frontend).
+    # Used as grounding when no uploaded dataset matches — so the assistant
+    # always answers about what the user is actually looking at.
+    context: Optional[str] = None
 
 
 class ChatResponse(BaseModel):

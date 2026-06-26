@@ -148,6 +148,9 @@ function App() {
           </div>
 
           <div className="top-actions">
+            <button className="btn btn-p btn-sm" onClick={() => setShowUpload(true)} title="Upload an Excel file">
+              <Icon name="upload" size={14}/> Upload Excel
+            </button>
             {(route === "dashboard" || route === "analyses" || route === "variance") && (
               <div className="period">
                 {PERIODS.map(p => (
@@ -177,6 +180,7 @@ function App() {
                 numberFormat={t.numberFormat}
                 onGotoAnalysis={(id) => {
                   if (id === "ask") { setTweak("aiPanel", true); return; }
+                  if (id === "upload") { setShowUpload(true); return; }
                   if (id === "files") { setRoute("files"); return; }
                   openAnalysis(id);
                 }}/>

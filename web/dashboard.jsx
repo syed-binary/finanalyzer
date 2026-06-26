@@ -52,6 +52,7 @@ const CleanDashboard = ({ period, chartStyle, numberFormat, onGotoAnalysis }) =>
           <p className="sub">Q1 group close completed 8 April. PBT beat plan by 11.2%; three items below need you.</p>
         </div>
         <div className="clean-head-actions">
+          <button className="btn btn-s btn-sm" onClick={() => onGotoAnalysis("upload")}><Icon name="upload" size={14}/> Upload Excel</button>
           <button className="btn btn-p btn-sm" onClick={() => onGotoAnalysis("ask")}><Icon name="sparkles" size={14}/> Ask FinAlyzer</button>
         </div>
       </div>
