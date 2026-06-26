@@ -1,0 +1,16 @@
+# Keep the Cloud Build upload lean. Everything needed is built inside the
+# Dockerfile (frontend via npm, backend via uv).
+.git
+.gitignore
+**/.venv
+**/node_modules
+**/__pycache__
+**/dist
+backend/static
+_recovered
+Context
+synthetic/*.xlsx
+*.md
+.DS_Store
+**/.DS_Store
+.env
