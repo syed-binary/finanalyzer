@@ -30,7 +30,8 @@ MODEL_CHAT="${MODEL_CHAT:-gemini-3.1-flash-lite}"
 
 # --- auth / RBAC -------------------------------------------------------------
 # First admin, seeded on first boot only (does nothing once users exist).
-BOOTSTRAP_ADMIN_EMAIL="${BOOTSTRAP_ADMIN_EMAIL:-admin@maseeraholding.com}"
+# Demo account, intentionally NOT tied to a real maseera mailbox.
+BOOTSTRAP_ADMIN_EMAIL="${BOOTSTRAP_ADMIN_EMAIL:-admin@finalyzer.app}"
 BOOTSTRAP_ADMIN_PASSWORD="${BOOTSTRAP_ADMIN_PASSWORD:-ChangeMe!$(date +%s | tail -c 6)}"
 # JWT signing key — stable across deploys so issued sessions survive. Generated
 # once if not provided; pass AUTH_SECRET=... to reuse an existing one.

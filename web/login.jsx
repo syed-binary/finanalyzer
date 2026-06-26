@@ -129,5 +129,66 @@ const ChangePasswordGate = ({ auth }) => {
   );
 };
 
+// Self-service password change, available any time from the sidebar (not just
+// the forced first-login flow). Requires the current password.
+const ChangePasswordModal = ({ auth, onClose }) => {
+  const toast = useToast();
+  const [cur, setCur] = React.useState("");
+  const [pw, setPw] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
+  const [err, setErr] = React.useState(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setErr(null);
+    if (pw.length < 8) { setErr("Use at least 8 characters."); return; }
+    if (pw !== confirm) { setErr("The two new passwords don't match."); return; }
+    setBusy(true);
+    try {
+      await auth.changePassword(pw, cur);
+      toast("Password updated", { icon: "check-circle" });
+      onClose();
+    } catch (ex) {
+      setErr(String((ex && ex.message) || ex));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div onClick={onClose} style={{
+      position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center",
+      background: "rgba(0,0,0,0.34)", padding: 24,
+    }}>
+      <div onClick={(e) => e.stopPropagation()} style={{
+        width: "100%", maxWidth: 400, background: "var(--color-surface)",
+        border: "1px solid var(--color-border)", borderRadius: "var(--radius-md, 12px)",
+        padding: "26px 26px 24px", boxShadow: "var(--shadow-lg, 0 12px 40px rgba(0,0,0,0.18))",
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: 20, margin: 0 }}>Change password</h2>
+          <button className="btn btn-g btn-sm" onClick={onClose} title="Close"><Icon name="x" size={15}/></button>
+        </div>
+        <form onSubmit={submit}>
+          <_ErrBox msg={err}/>
+          <_Field label="Current password" type="password" autoComplete="current-password" required
+            value={cur} onChange={(e) => setCur(e.target.value)} placeholder="••••••••"/>
+          <_Field label="New password" type="password" autoComplete="new-password" required
+            value={pw} onChange={(e) => setPw(e.target.value)} placeholder="At least 8 characters"/>
+          <_Field label="Confirm new password" type="password" autoComplete="new-password" required
+            value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat it"/>
+          <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+            <button type="button" className="btn btn-s" onClick={onClose} style={{ flex: 1, justifyContent: "center" }}>Cancel</button>
+            <button type="submit" className="btn btn-p" disabled={busy} style={{ flex: 1, justifyContent: "center" }}>
+              {busy ? "Saving…" : "Update password"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 window.LoginScreen = LoginScreen;
 window.ChangePasswordGate = ChangePasswordGate;
+window.ChangePasswordModal = ChangePasswordModal;

@@ -65,6 +65,7 @@ function App() {
   const [detailId, setDetailId] = React.useState(null);
   const [dataVersion, setDataVersion] = React.useState(0);
   const [hasData, setHasData] = React.useState(false);
+  const [showChangePw, setShowChangePw] = React.useState(false);
 
   // Rehydrate the last analysis for this browser session, so a page reload keeps
   // the dashboard instead of dropping back to the blank upload screen.
@@ -162,6 +163,7 @@ function App() {
         collapsed={t.sidebarCollapsed}
         user={auth.user}
         onLogout={auth.logout}
+        onChangePassword={() => setShowChangePw(true)}
         onToggle={() => setTweak("sidebarCollapsed", !t.sidebarCollapsed)}/>
 
       <main className="fa-main">
@@ -220,6 +222,7 @@ function App() {
 
       {running && <RunOverlay onDone={runDone}/>}
       {showUpload && <UploadModal onClose={() => setShowUpload(false)} onIngest={onIngest}/>}
+      {showChangePw && <ChangePasswordModal auth={auth} onClose={() => setShowChangePw(false)}/>}
 
       <NotifPanel open={notifOpen} onClose={() => setNotifOpen(false)} onSeeAll={() => setRoute("analyses")}/>
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)}

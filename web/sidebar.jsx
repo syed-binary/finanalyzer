@@ -22,7 +22,7 @@ function userDisplay(user) {
   return { name, meta, initials };
 }
 
-const Sidebar = ({ active, onNav, collapsed, onToggle, user, onLogout }) => {
+const Sidebar = ({ active, onNav, collapsed, onToggle, user, onLogout, onChangePassword }) => {
   const isAdmin = user && user.role === "admin";
   const nav = isAdmin
     ? [{ group: null, items: [...NAV[0].items, { id: "admin", label: "Admin", icon: "users" }] }]
@@ -79,6 +79,12 @@ const Sidebar = ({ active, onNav, collapsed, onToggle, user, onLogout }) => {
             <div className="who-name">{who.name}</div>
             <div className="who-meta">{who.meta}</div>
           </div>
+        )}
+        {!collapsed && onChangePassword && (
+          <button className="icon-btn" title="Change password" onClick={onChangePassword}
+            style={{background:"transparent", border:"none", color:"var(--color-fg-muted)", cursor:"pointer", padding:6}}>
+            <Icon name="shield" size={15}/>
+          </button>
         )}
         {!collapsed && onLogout && (
           <button className="icon-btn" title="Sign out" onClick={onLogout}
