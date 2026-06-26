@@ -9,7 +9,25 @@ const NAV = [
   ]},
 ];
 
-const Sidebar = ({ active, onNav, collapsed, onToggle }) => {
+// Derive a display name + initials from an email (we only store the email).
+function userDisplay(user) {
+  if (!user) return { name: USER.name, meta: USER.role, initials: USER.initials };
+  const local = (user.email || "").split("@")[0];
+  const parts = local.split(/[._-]+/).filter(Boolean);
+  const name = parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(" ") || user.email;
+  const initials = (parts.length >= 2
+    ? parts[0][0] + parts[1][0]
+    : (local.slice(0, 2))).toUpperCase();
+  const meta = user.role === "admin" ? "Administrator" : "Group CFO";
+  return { name, meta, initials };
+}
+
+const Sidebar = ({ active, onNav, collapsed, onToggle, user, onLogout }) => {
+  const isAdmin = user && user.role === "admin";
+  const nav = isAdmin
+    ? [{ group: null, items: [...NAV[0].items, { id: "admin", label: "Admin", icon: "users" }] }]
+    : NAV;
+  const who = userDisplay(user);
   return (
     <aside className={"fa-sidebar" + (collapsed ? " collapsed" : "")}>
       <div className="brand" onClick={onToggle} style={{cursor:"pointer"}}>
@@ -36,7 +54,7 @@ const Sidebar = ({ active, onNav, collapsed, onToggle }) => {
       })()}
 
       <nav className="nav">
-        {NAV.map((g, gi) => (
+        {nav.map((g, gi) => (
           <div key={gi}>
             {!collapsed && g.group && <div className="group-label">{g.group}</div>}
             {g.items.map(it => (
@@ -55,11 +73,19 @@ const Sidebar = ({ active, onNav, collapsed, onToggle }) => {
       </nav>
 
       <div className="who">
-        <div className="who-av">{USER.initials}</div>
-        <div style={{flex:1, minWidth:0}}>
-          <div className="who-name">{USER.name}</div>
-          <div className="who-meta">{USER.role}</div>
-        </div>
+        <div className="who-av">{who.initials}</div>
+        {!collapsed && (
+          <div style={{flex:1, minWidth:0}}>
+            <div className="who-name">{who.name}</div>
+            <div className="who-meta">{who.meta}</div>
+          </div>
+        )}
+        {!collapsed && onLogout && (
+          <button className="icon-btn" title="Sign out" onClick={onLogout}
+            style={{background:"transparent", border:"none", color:"var(--color-fg-muted)", cursor:"pointer", padding:6}}>
+            <Icon name="external" size={15}/>
+          </button>
+        )}
       </div>
     </aside>
   );

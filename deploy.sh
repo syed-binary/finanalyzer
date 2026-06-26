@@ -28,6 +28,14 @@ SERVICE="${SERVICE:-finalyzer}"
 MODEL_ANALYZE="${MODEL_ANALYZE:-gemini-3.1-pro-preview}"
 MODEL_CHAT="${MODEL_CHAT:-gemini-3.1-flash-lite}"
 
+# --- auth / RBAC -------------------------------------------------------------
+# First admin, seeded on first boot only (does nothing once users exist).
+BOOTSTRAP_ADMIN_EMAIL="${BOOTSTRAP_ADMIN_EMAIL:-admin@maseeraholding.com}"
+BOOTSTRAP_ADMIN_PASSWORD="${BOOTSTRAP_ADMIN_PASSWORD:-ChangeMe!$(date +%s | tail -c 6)}"
+# JWT signing key — stable across deploys so issued sessions survive. Generated
+# once if not provided; pass AUTH_SECRET=... to reuse an existing one.
+AUTH_SECRET="${AUTH_SECRET:-$(python3 -c 'import secrets;print(secrets.token_hex(32))')}"
+
 # --- restore the previously-active account on exit ---------------------------
 PREV_ACCOUNT="$(gcloud config get-value account 2>/dev/null || true)"
 restore() {
@@ -59,13 +67,28 @@ gcloud services enable \
   run.googleapis.com \
   cloudbuild.googleapis.com \
   aiplatform.googleapis.com \
-  artifactregistry.googleapis.com
+  artifactregistry.googleapis.com \
+  firestore.googleapis.com
+
+echo "==> Ensuring Firestore database (Native mode) for user accounts"
+# Cloud Run's disk is ephemeral, so RBAC users live in Firestore. Create the
+# default database once; ignore if it already exists.
+if ! gcloud firestore databases describe --database='(default)' >/dev/null 2>&1; then
+  gcloud firestore databases create --location="${REGION}" --type=firestore-native \
+    || echo "  (Firestore DB may already exist or need a different location — continuing)"
+fi
 
 echo "==> Granting Vertex AI access to the Cloud Run runtime service account"
 PROJECT_NUMBER="$(gcloud projects describe "${PROJECT}" --format='value(projectNumber)')"
+RUNTIME_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 gcloud projects add-iam-policy-binding "${PROJECT}" \
-  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --member="serviceAccount:${RUNTIME_SA}" \
   --role="roles/aiplatform.user" >/dev/null
+
+echo "==> Granting Firestore (Datastore) access to the Cloud Run runtime service account"
+gcloud projects add-iam-policy-binding "${PROJECT}" \
+  --member="serviceAccount:${RUNTIME_SA}" \
+  --role="roles/datastore.user" >/dev/null
 
 echo "==> Deploying ${SERVICE} to ${REGION} (analyze=${MODEL_ANALYZE}, chat=${MODEL_CHAT})"
 gcloud run deploy "${SERVICE}" \
@@ -76,7 +99,12 @@ gcloud run deploy "${SERVICE}" \
   --cpu 1 \
   --min-instances 0 \
   --timeout 300 \
-  --set-env-vars "VERTEX_PROJECT=${PROJECT},VERTEX_LOCATION=global,VERTEX_MODEL_ANALYZE=${MODEL_ANALYZE},VERTEX_MODEL_CHAT=${MODEL_CHAT}"
+  --set-env-vars "^@@^VERTEX_PROJECT=${PROJECT}@@VERTEX_LOCATION=global@@VERTEX_MODEL_ANALYZE=${MODEL_ANALYZE}@@VERTEX_MODEL_CHAT=${MODEL_CHAT}@@AUTH_SECRET=${AUTH_SECRET}@@BOOTSTRAP_ADMIN_EMAIL=${BOOTSTRAP_ADMIN_EMAIL}@@BOOTSTRAP_ADMIN_PASSWORD=${BOOTSTRAP_ADMIN_PASSWORD}"
+
+echo
+echo "==> First-admin login (change the password immediately after first sign-in):"
+echo "      email:    ${BOOTSTRAP_ADMIN_EMAIL}"
+echo "      password: ${BOOTSTRAP_ADMIN_PASSWORD}"
 
 echo
 echo "==> Done. Service URL:"

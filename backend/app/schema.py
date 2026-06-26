@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 
 class Kpi(BaseModel):
@@ -127,3 +127,51 @@ class ChatResponse(BaseModel):
     answer: str
     source: Literal["vertex", "heuristic"]
     refs: List[str] = Field(default_factory=list)
+
+
+# ---- auth / RBAC ---------------------------------------------------------
+Role = Literal["admin", "cfo"]
+
+
+class User(BaseModel):
+    """A user as returned to the client (never includes the password hash)."""
+
+    uid: str
+    email: EmailStr
+    role: Role
+    status: Literal["active", "disabled"] = "active"
+    mustChangePassword: bool = False
+    createdAt: Optional[str] = None
+    invitedBy: Optional[str] = None
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class TokenResponse(BaseModel):
+    token: str
+    user: User
+
+
+class CreateUserRequest(BaseModel):
+    email: EmailStr
+    role: Role = "cfo"
+
+
+class UpdateUserRequest(BaseModel):
+    role: Optional[Role] = None
+    status: Optional[Literal["active", "disabled"]] = None
+
+
+class ChangePasswordRequest(BaseModel):
+    currentPassword: str
+    newPassword: str = Field(min_length=8)
+
+
+class TempPasswordResponse(BaseModel):
+    """Returned once when an admin creates a user or resets a password."""
+
+    user: User
+    tempPassword: str

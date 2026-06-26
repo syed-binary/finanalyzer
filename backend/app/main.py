@@ -2,14 +2,15 @@
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agent
+from . import agent, routes, security, store
 from .parsing import ParseError, parse_to_markdown
 from .schema import AnalyzeResponse, ChatRequest, ChatResponse
 
@@ -17,6 +18,31 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("finalyzer")
 
 app = FastAPI(title="FinAlyzer", version="0.1.0")
+
+# Auth + user-management routes (defined before the static catch-all below).
+app.include_router(routes.router)
+
+
+@app.on_event("startup")
+def _bootstrap_admin() -> None:
+    """Seed the first admin from env vars if no users exist yet — the initial
+    way in. Idempotent: does nothing once any user has been created."""
+    email = os.getenv("BOOTSTRAP_ADMIN_EMAIL", "").strip().lower()
+    password = os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "").strip()
+    if not email or not password:
+        return
+    st = store.get_store()
+    if st.list():
+        return
+    user = st.build_user(
+        email=email,
+        role="admin",
+        password_hash=security.hash_password(password),
+        must_change=False,
+        invited_by=None,
+    )
+    st.create(user)
+    log.info("bootstrapped first admin: %s", email)
 
 # In-memory dataset store (MVP). datasetId -> parsed markdown.
 _DATASETS: dict[str, str] = {}
@@ -47,7 +73,8 @@ def sample_template():
 
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)
-async def analyze(file: UploadFile = File(...)):
+async def analyze(file: UploadFile = File(...),
+                  _user: dict = Depends(security.get_current_user)):
     name = file.filename or "upload"
     suffix = Path(name).suffix.lower()
     if suffix not in ALLOWED:
@@ -81,7 +108,7 @@ async def analyze(file: UploadFile = File(...)):
 
 
 @app.post("/api/chat", response_model=ChatResponse)
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, _user: dict = Depends(security.get_current_user)):
     if not req.question.strip():
         raise HTTPException(400, "Empty question")
     # Prefer the file the user uploaded this session; otherwise ground the answer

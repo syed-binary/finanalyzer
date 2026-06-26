@@ -9,8 +9,11 @@ dependencies = [
     "python-multipart>=0.0.12",
     "liteparse>=2.0.0",
     "google-genai>=1.0.0",
-    "pydantic>=2.9",
+    "pydantic[email]>=2.9",
     "openpyxl>=3.1",
+    "google-cloud-firestore>=2.16",
+    "bcrypt>=4.0",
+    "pyjwt>=2.9",
 ]
 
 [dependency-groups]

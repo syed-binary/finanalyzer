@@ -16,7 +16,8 @@ const CHART_COLORS = [
 async function apiAnalyze(file) {
   const fd = new FormData();
   fd.append("file", file);
-  const r = await fetch("/api/analyze", { method: "POST", body: fd });
+  // apiFetch adds the Authorization header and handles 401 → login.
+  const r = await window.apiFetch("/api/analyze", { method: "POST", body: fd });
   if (!r.ok) {
     const e = await r.json().catch(() => ({}));
     throw new Error(e.detail || `Upload failed (${r.status})`);
@@ -68,7 +69,7 @@ function buildContext() {
 }
 
 async function apiChat(question, datasetId) {
-  const r = await fetch("/api/chat", {
+  const r = await window.apiFetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

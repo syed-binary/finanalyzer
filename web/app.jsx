@@ -53,6 +53,7 @@ const PERIODS = [
 function App() {
   const [t, setTweak] = useTweaks(window.__TWEAK_DEFAULTS);
   const toast = useToast();
+  const auth = useAuth();
   const [route, setRoute] = React.useState("dashboard");
   const [selected, setSelected] = React.useState(new Set(["f001","f010","f020","f030","f031"]));
   const [running, setRunning] = React.useState(false);
@@ -130,6 +131,7 @@ function App() {
   // top bar — context-aware
   const crumb = (() => {
     if (route === "dashboard")  return [{ label: "Workspace" }, { label: "Dashboard", here: true }];
+    if (route === "admin")      return [{ label: "Workspace" }, { label: "Admin", here: true }];
     if (route === "files")      return [{ label: "Workspace" }, { label: "Library", here: true }];
     if (route === "analyses")   return [{ label: "Workspace" }, { label: "Analyses", here: true }];
     if (route === "variance")   return [{ label: "Workspace" }, { label: "Analyses" }, { label: "Variance — Q1", here: true }];
@@ -140,12 +142,26 @@ function App() {
     return [];
   })();
 
+  // ---- auth gate: nothing renders until the user is signed in ----
+  if (auth.loading) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--color-fg-muted)" }}>
+        <Icon name="refresh" size={20}/>
+      </div>
+    );
+  }
+  if (!auth.user) return <LoginScreen auth={auth}/>;
+  if (auth.user.mustChangePassword) return <ChangePasswordGate auth={auth}/>;
+  const isAdmin = auth.user.role === "admin";
+
   return (
     <div className="fa-app">
       <Sidebar
         active={route}
         onNav={onNav}
         collapsed={t.sidebarCollapsed}
+        user={auth.user}
+        onLogout={auth.logout}
         onToggle={() => setTweak("sidebarCollapsed", !t.sidebarCollapsed)}/>
 
       <main className="fa-main">
@@ -180,7 +196,9 @@ function App() {
 
         <div className="fa-content">
           <div className="fa-pane" key={dataVersion}>
-            {!hasData ? (
+            {route === "admin" && isAdmin ? (
+              <AdminScreen currentUser={auth.user}/>
+            ) : !hasData ? (
               <UploadLanding onIngest={onIngest}/>
             ) : (
               <DashboardScreen
@@ -194,7 +212,7 @@ function App() {
             )}
           </div>
 
-          {hasData && t.aiPanel && (
+          {hasData && route !== "admin" && t.aiPanel && (
             <AiPanel onClose={() => setTweak("aiPanel", false)} selectedCount={selected.size}/>
           )}
         </div>
